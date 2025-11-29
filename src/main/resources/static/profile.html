@@ -124,6 +124,76 @@
       </div>
     </div>
   </div>
+  
+  <!-- PET DETAILS MODAL -->
+  <div class="modal fade" id="petModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" id="modalContent">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Pet Details</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+
+          <input type="hidden" id="petId">
+		  
+		  <!-- PET IMAGE -->
+		  <div class="text-center mb-3">
+		    <img id="petImagePreview"
+		         src=""
+		         style="width:160px;height:160px;border-radius:12px;
+		                object-fit:cover;border:2px solid #ff5d8f;">
+		  </div>
+
+		  <div class="mb-3">
+		    <label>Change Image</label>
+		    <input type="file" id="petImageFile" class="form-control" accept="image/*">
+		  </div>
+
+
+          <div class="mb-2">
+            <label>Name</label>
+            <input type="text" id="petName" class="form-control">
+          </div>
+
+          <div class="mb-2">
+            <label>Category</label>
+            <input type="text" id="petCategory" class="form-control">
+          </div>
+
+          <div class="mb-2">
+            <label>Breed</label>
+            <input type="text" id="petBreed" class="form-control">
+          </div>
+
+          <div class="mb-2">
+            <label>Age</label>
+            <input type="number" id="petAge" class="form-control">
+          </div>
+
+          <div class="mb-2">
+            <label>Gender</label>
+            <input type="text" id="petGender" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label>Description</label>
+            <textarea id="petDescription" class="form-control"></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-rose" onclick="savePet()">Save Changes</button>
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
 
   <footer class="mt-5">
     <p class="mb-0">© 2025 PetConnect | Made with 💗 by Kishore</p>
@@ -221,18 +291,32 @@
     });
 
     // Load pets
-    async function loadMyPets(userId){
-      try{
-        const res = await fetch(`http://localhost:8000/api/pets/user/${userId}`);
-        const petsList = document.getElementById("myPetsList");
-        petsList.innerHTML="";
-        if(res.ok){
-          const pets = await res.json();
-          if(pets.length===0){ petsList.innerHTML=`<li class="list-group-item text-muted">No pets added yet.</li>`; }
-          else pets.forEach(p=>petsList.innerHTML+=`<li class="list-group-item">🐾 ${p.name} – ${p.type} (${p.age} yrs)</li>`);
-        }
-      }catch(err){ console.error(err); }
-    }
+	async function loadMyPets(userId){
+	  try{
+	    const res = await fetch(`http://localhost:8000/api/pets/user/${userId}`);
+	    const petsList = document.getElementById("myPetsList");
+	    petsList.innerHTML="";
+
+	    if(res.ok){
+	      const pets = await res.json();
+
+	      if(pets.length === 0){
+	        petsList.innerHTML = `<li class="list-group-item text-muted">No pets added yet.</li>`;
+	      }
+
+		  pets.forEach(p => {
+		    petsList.innerHTML += `
+		      <li class="list-group-item d-flex justify-content-between align-items-center">
+		        <span>🐾 ${p.name} – ${p.category || 'Unknown'} (${p.age} yrs)</span>
+		        <button class="btn btn-sm btn-rose" onclick="openPetModal(${p.id})">Edit</button>
+		      </li>`;
+		  });
+
+	    }
+	  }catch(err){
+	    console.error(err);
+	  }
+	}
 
     // Load bookings
     async function loadMyBookings(userId){
@@ -247,6 +331,71 @@
         }
       }catch(err){ console.error(err); }
     }
+	
+	let currentPetId = null;
+
+	async function openPetModal(id){
+
+	  const res = await fetch(`http://localhost:8000/api/pets/${id}`);
+	  const pet = await res.json();
+
+	  document.getElementById("petId").value = pet.id;
+	  document.getElementById("petName").value = pet.name || "";
+	  document.getElementById("petCategory").value = pet.category || "";
+	  document.getElementById("petBreed").value = pet.breed || "";
+	  document.getElementById("petAge").value = pet.age || "";
+	  document.getElementById("petGender").value = pet.gender || "";
+	  document.getElementById("petDescription").value = pet.description || "";
+
+	  // ✅ IMAGE VIEW
+	  const img = document.getElementById("petImagePreview");
+
+	  if(pet.imagePath){
+	    img.src = `http://localhost:8000/uploads/${pet.imagePath}`;
+	  } else {
+	    img.src = "https://cdn-icons-png.flaticon.com/512/616/616408.png";
+	  }
+
+	  // Clear file input when modal opens
+	  document.getElementById("petImageFile").value = "";
+
+	  new bootstrap.Modal(document.getElementById("petModal")).show();
+	}
+
+	async function savePet(){
+
+	  const id = document.getElementById("petId").value;
+	  const imageFile = document.getElementById("petImageFile").files[0];
+
+	  const petData = {
+	    name: document.getElementById("petName").value,
+	    category: document.getElementById("petCategory").value,
+	    breed: document.getElementById("petBreed").value,
+	    age: document.getElementById("petAge").value,
+	    gender: document.getElementById("petGender").value,
+	    description: document.getElementById("petDescription").value
+	  };
+
+	  const formData = new FormData();
+	  formData.append("pet", JSON.stringify(petData));
+
+	  if(imageFile){
+	    formData.append("image", imageFile);
+	  }
+
+	  const res = await fetch(`http://localhost:8000/api/pets/${id}`, {
+	      method: "PUT",
+	      body: formData
+	  });
+
+	  if(res.ok){
+	      showMessage("Updated ✅","Pet updated successfully","success");
+	      bootstrap.Modal.getInstance(document.getElementById("petModal")).hide();
+	      loadMyPets(currentUser.id);
+	  } else {
+	      showMessage("Error ❌","Image update failed","error");
+	  }
+	}
   </script>
 </body>
 </html>

@@ -49,16 +49,21 @@ public class PetController {
                 return ResponseEntity.badRequest().body("Pet name is required");
             }
 
-            // Set Owner
+         // Set Owner
             if (ownerId != null) {
                 Optional<User> ownerOpt = userRepository.findById(ownerId);
                 if (ownerOpt.isEmpty()) {
                     return ResponseEntity.badRequest().body("Invalid ownerId");
                 }
+
                 User owner = ownerOpt.get();
+
                 pet.setOwner(owner);
                 pet.setOwnerName(owner.getFullname()); 
+                pet.setOwnerEmail(owner.getEmail());   
+                pet.setOwnerPhone(owner.getPhone());   
             }
+
 
 
             // Upload image
@@ -106,5 +111,61 @@ public class PetController {
     public ResponseEntity<?> getOtherPets(@PathVariable Long userId) {
         return ResponseEntity.ok(petService.getOtherUsersPets(userId));
     }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updatePet(@PathVariable Long id, @RequestBody Pet newPet){
+
+        Pet pet = petService.getById(id);
+        if (pet == null) return ResponseEntity.notFound().build();
+
+        pet.setName(newPet.getName());
+        pet.setCategory(newPet.getCategory());
+        pet.setBreed(newPet.getBreed());
+        pet.setAge(newPet.getAge());
+        pet.setGender(newPet.getGender());
+        pet.setDescription(newPet.getDescription());
+
+        petService.addPet(pet);
+        return ResponseEntity.ok(pet);
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updatePetWithImage(
+            @PathVariable Long id,
+            @RequestPart("pet") String petJson,
+            @RequestPart(value = "image", required = false) MultipartFile image){
+
+        try{
+
+            ObjectMapper mapper = new ObjectMapper();
+            Pet newPet = mapper.readValue(petJson, Pet.class);
+
+            Pet pet = petService.getById(id);
+            if(pet == null) 
+                return ResponseEntity.notFound().build();
+
+            pet.setName(newPet.getName());
+            pet.setCategory(newPet.getCategory());
+            pet.setBreed(newPet.getBreed());
+            pet.setAge(newPet.getAge());
+            pet.setGender(newPet.getGender());
+            pet.setDescription(newPet.getDescription());
+
+            // ✅ Handle image
+            if(image != null && !image.isEmpty()){
+                String filename = fileStorageService.storeFile(image);
+                pet.setImagePath(filename);
+            }
+
+            petService.addPet(pet);
+            return ResponseEntity.ok(pet);
+
+        } catch(Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body("Update Failed");
+        }
+    }
+
 
 }

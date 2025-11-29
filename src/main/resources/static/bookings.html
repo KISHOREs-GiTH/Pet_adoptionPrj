@@ -112,10 +112,11 @@ body.dark-mode .booking-card {
 
 			contact = `
 			  <p><b>Pet Owner Contact</b></p>
-			  <p>${b.pet.owner?.ownerName || "Owner not available" }</p>
-			  <p>📞 ${b.pet?.owner?.phone || "Owner not available"}</p>
-			  <p>📧 ${b.pet?.owner?.email || "Owner not available"}</p>
+			   <p>👤 ${b.pet?.ownerName || "Owner not available"}</p>
+			  <p>📞 ${b.pet?.ownerPhone || "Owner not available"}</p>
+			  <p>📧 ${b.pet?.ownerEmail || "Owner not available"}</p>
 			`;
+	
 	      } else {
 	        actionBtn = `<button class="btn btn-danger cancelBtn" data-id="${b.id}">Cancel ❌</button>`;
 	      }

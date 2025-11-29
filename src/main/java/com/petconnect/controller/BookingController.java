@@ -77,8 +77,29 @@ public class BookingController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<?> getBookings(@PathVariable Long userId) {
         try {
-        	List<Booking> sentBookings = bookingRepository.findByUserIdWithOwner(userId);
+            List<Booking> sentBookings = bookingRepository.findByUserIdWithOwner(userId);
             List<Booking> receivedBookings = bookingRepository.findByPetOwnerId(userId);
+
+            // ----------- SET OWNER DETAILS -----------
+            for (Booking b : sentBookings) {
+                Pet pet = b.getPet();
+                if (pet.getOwner() != null) {
+                    User owner = pet.getOwner();
+                    pet.setOwnerName(owner.getFullname());
+                    pet.setOwnerPhone(owner.getPhone());
+                    pet.setOwnerEmail(owner.getEmail());
+                }
+            }
+
+            for (Booking b : receivedBookings) {
+                Pet pet = b.getPet();
+                if (pet.getOwner() != null) {
+                    User owner = pet.getOwner();
+                    pet.setOwnerName(owner.getFullname());
+                    pet.setOwnerPhone(owner.getPhone());
+                    pet.setOwnerEmail(owner.getEmail());
+                }
+            }
 
             return ResponseEntity.ok(Map.of(
                     "sentBookings", sentBookings,
@@ -90,6 +111,7 @@ public class BookingController {
             return ResponseEntity.internalServerError().body("Error loading bookings");
         }
     }
+
 
     // ----------------------- ACCEPT BOOKING -----------------------
     @PutMapping("/{id}/accept")
@@ -137,4 +159,5 @@ public class BookingController {
             return ResponseEntity.internalServerError().body("Cancel failed");
         }
     }
+    
 }

@@ -106,19 +106,35 @@
 <div class="modal fade" id="bookingModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
+
       <div class="modal-header">
         <h5 id="modalTitle" class="modal-title">Book Adoption</h5>
         <button class="btn-close" data-bs-dismiss="modal"></button>
       </div>
+
       <div class="modal-body">
-        <p><strong>Pet:</strong> <span id="modalPetName"></span></p>
-        <p><strong>Type:</strong> <span id="modalPetType"></span></p>
-        <div class="mb-3">
-          <input type="text" id="contactInput" class="form-control" placeholder="Your Contact Number">
+        <div class="row">
+
+          <!-- LEFT SIDE (PET INFO) -->
+          <div class="col-md-6">
+            <p><strong>Pet:</strong> <span id="modalPetName"></span></p>
+            <p><strong>Type:</strong> <span id="modalPetType"></span></p>
+          </div>
+
+          <!-- RIGHT SIDE (OWNER INFO) -->
+          <div class="col-md-6">
+            <p><strong>Owner:</strong> <span id="modalOwnerName"></span></p>
+            <p><strong>Contact:</strong> <span id="modalOwnerContact"></span></p>
+          </div>
+
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-rose" id="confirmBookingBtn">Confirm Booking</button>
+
+        <hr>
+
+        <!-- CONFIRM BUTTON HERE ✅ -->
+        <div class="d-grid mt-3">
+          <button class="btn btn-rose" id="confirmBookingBtn">Confirm Booking</button>
+        </div>
       </div>
     </div>
   </div>
@@ -182,7 +198,14 @@ async function loadPets(){
                             <h5 class="card-title">${pet.name}</h5>
                             <p class="card-text">Type: ${pet.category}</p>
                             <p class="card-text">Age: ${pet.age}</p>
-                            <button class="btn btn-rose w-100 mb-2" onclick="openBooking(${pet.id}, '${pet.name}', '${pet.category}')">Adopt Now</button>
+							<button class="btn btn-rose w-100 mb-2"
+							  onclick="openBooking(
+							    ${pet.id},
+							    '${pet.name}',
+							    '${pet.category}',
+							    '${pet.owner?.fullname || "N/A"}',
+							    '${pet.owner?.phone || pet.owner?.email || "Not Available"}'
+							  )">Adopt</button>
                             <button class="btn btn-rose w-100" onclick="viewDetails(${pet.id})">View Details</button>
                         </div>
                     </div>
@@ -194,21 +217,29 @@ async function loadPets(){
 }
 loadPets();
 
-function openBooking(id, name, type){
+function openBooking(id, name, type, ownerName, ownerContact){
     selectedPetId = id;
     document.getElementById("modalPetName").textContent = name;
     document.getElementById("modalPetType").textContent = type;
+
+    // OWNER DETAILS
+    document.getElementById("modalOwnerName").textContent = ownerName;
+    document.getElementById("modalOwnerContact").textContent = ownerContact;
+
     new bootstrap.Modal(document.getElementById("bookingModal")).show();
 }
+
 
 document.getElementById("confirmBookingBtn").addEventListener("click", async ()=>{
     const usr = JSON.parse(localStorage.getItem("petconnect_user"));
     if (!usr){ showMessage("Login Required", "Please login first."); return; }
 
-    const contact = document.getElementById("contactInput").value;
-    if(contact.trim() === ""){ showMessage("Missing Field", "Enter your contact number."); return; }
 
-    const booking = { contact, pet: {id: selectedPetId}, user: {id: usr.id} };
+	const booking = {
+	  pet: { id: selectedPetId },
+	  user: { id: usr.id }
+	};
+
 
     const res = await fetch("http://localhost:8000/api/bookings", {
         method: "POST",

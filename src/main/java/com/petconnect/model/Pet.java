@@ -26,9 +26,18 @@ public class Pet {
     private User owner;
     @Column(name = "owner_name")
     private String ownerName;
+    private String ownerEmail;
+    private String ownerPhone;
+
 
 
     // --------- Getters & Setters ----------
+
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
+
+    public String getOwnerPhone() { return ownerPhone; }
+    public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
 
     public User getOwner() { return owner; }
     public void setOwner(User owner) { this.owner = owner; }

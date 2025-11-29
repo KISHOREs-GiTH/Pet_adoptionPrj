@@ -15,9 +15,10 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")                  // allow all endpoints
-                .allowedOrigins("*")               // allow all origins (frontend can be local file or another port)
+        registry.addMapping("/**") // allow all end points
+                .allowedOrigins("*") // allow all origins (frontend can be local file or another port)
                 .allowedMethods("GET","POST","PUT","DELETE","OPTIONS") // allowed HTTP methods
                 .allowedHeaders("*");
     }
 }
+                                                                                                                                 

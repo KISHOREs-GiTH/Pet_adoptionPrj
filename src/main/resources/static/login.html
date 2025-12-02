@@ -67,15 +67,15 @@
   <script>
     // Theme Toggle
     const toggleBtn = document.getElementById('themeToggle');
-    const body = document.body;
+    const body1 = document.body;
     const card = document.getElementById('loginCard');
     const loginBtn = document.getElementById('loginBtn');
     const regLink = document.getElementById('regLink');
 
     toggleBtn.addEventListener('click', () => {
-      const isLight = body.classList.contains('light-mode');
-      body.classList.toggle('light-mode', !isLight);
-      body.classList.toggle('dark-mode', isLight);
+      const isLight = body1.classList.contains('light-mode');
+      body1.classList.toggle('light-mode', !isLight);
+      body1.classList.toggle('dark-mode', isLight);
       card.classList.toggle('light-mode', !isLight);
       card.classList.toggle('dark-mode', isLight);
       loginBtn.classList.toggle('btn-theme', !isLight);
@@ -115,6 +115,29 @@
         } else showMessage("Login Failed ❌","Invalid email or password","error");
       } catch(err){ showMessage("Error ⚠️","Cannot connect to server","error"); }
     });
+	
+	//toggle btn 
+	const toggle = document.getElementById("darkModeSwitch");
+		const body = document.body;
+		const navbar = document.querySelector(".navbar");
+
+		if (localStorage.getItem("theme") === "dark") {
+		  body.classList.replace("light-mode", "dark-mode");
+		  navbar.classList.replace("light-mode", "dark-mode");
+		  toggle.checked = true;
+		}
+
+		toggle.addEventListener("change", () => {
+		  if (toggle.checked) {
+		    body.classList.replace("light-mode", "dark-mode");
+		    navbar.classList.replace("light-mode", "dark-mode");
+		    localStorage.setItem("theme", "dark");
+		  } else {
+		    body.classList.replace("dark-mode", "light-mode");
+		    navbar.classList.replace("dark-mode", "light-mode");
+		    localStorage.setItem("theme", "light");
+		  }
+		});
   </script>
 </body>
 </html>

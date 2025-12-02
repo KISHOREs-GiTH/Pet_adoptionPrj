@@ -38,6 +38,11 @@
     #modalContent { transition: all 0.3s; }
     body.light-mode #modalContent { background-color: #fff; color: #333; }
     body.dark-mode #modalContent { background-color: #1e1e1e; color: #f9d65c; }
+	
+	body.dark-mode .text-muted {
+			  color: rgb(255, 255, 255) !important;
+			}
+			
   </style>
 </head>
 <body class="light-mode">
@@ -45,7 +50,7 @@
   <!-- Navbar -->
   <nav class="navbar navbar-expand-lg shadow-sm fixed-top light-mode">
     <div class="container">
-      <a class="navbar-brand" href="#">🐾 PetConnect</a>
+     <a class="navbar-brand text-white fw-bold" href="#">🐾 PetConnect</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -396,6 +401,28 @@
 	      showMessage("Error ❌","Image update failed","error");
 	  }
 	}
+	//toggle btn
+	const toggle = document.getElementById("darkModeSwitch");
+		const body = document.body;
+		const navbar = document.querySelector(".navbar");
+
+		if (localStorage.getItem("theme") === "dark") {
+		  body.classList.replace("light-mode", "dark-mode");
+		  navbar.classList.replace("light-mode", "dark-mode");
+		  toggle.checked = true;
+		}
+
+		toggle.addEventListener("change", () => {
+		  if (toggle.checked) {
+		    body.classList.replace("light-mode", "dark-mode");
+		    navbar.classList.replace("light-mode", "dark-mode");
+		    localStorage.setItem("theme", "dark");
+		  } else {
+		    body.classList.replace("dark-mode", "light-mode");
+		    navbar.classList.replace("dark-mode", "light-mode");
+		    localStorage.setItem("theme", "light");
+		  }
+		});
   </script>
 </body>
 </html>

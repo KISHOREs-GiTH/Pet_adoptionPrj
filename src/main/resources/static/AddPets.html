@@ -38,9 +38,9 @@ body.dark-mode .card-form {
   padding: 10px;
   transition: 0.3s;
 }
-body.dark-mode .form-control, body.dark-mode select, body.dark-mode textarea {
+body.dark-mode .form-control, body.dark-mode select, body.dark-mode textarea{
   background-color: #2c2c2c;
-  color: #f8f9fa;
+  color: rgb(255, 255, 255);
   border-color: #ff5d8f;
 }
 .form-control:focus, select:focus, textarea:focus {
@@ -66,8 +66,28 @@ textarea { resize: none; }
   border-radius: 10px;
   border: 1px solid #ffb6c1;
 }
+
+
 body.dark-mode #previewImage { border-color: #ff5d8f; }
 
+/* Fix placeholder text visibility in dark mode */
+body.dark-mode ::placeholder {
+  color: #ffc0cb !important;   /* light rose color */
+  opacity: 1;
+}
+
+/* Input text color fix in dark mode */
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+  color: #ffffff !important;
+}
+
+/* Dropdown option color */
+body.dark-mode option {
+  background-color: #1e1e1e;
+  color: #ffc0cb;
+}
   </style>
 </head>
 <body class="light-mode">
@@ -76,7 +96,7 @@ body.dark-mode #previewImage { border-color: #ff5d8f; }
 
   <nav class="navbar navbar-expand-lg shadow-sm fixed-top light-mode">
     <div class="container">
-      <a class="navbar-brand" href="#">🐾 PetConnect</a>
+      <a class="navbar-brand text-white fw-bold" href="#">🐾 PetConnect</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -208,6 +228,29 @@ body.dark-mode #previewImage { border-color: #ff5d8f; }
         showMessage("Error","Server not reachable.");
       }
     });
+	
+	//dark using the localstorage,
+	const toggle = document.getElementById("darkModeSwitch");
+		const body = document.body;
+		const navbar = document.querySelector(".navbar");
+
+		if (localStorage.getItem("theme") === "dark") {
+		  body.classList.replace("light-mode", "dark-mode");
+		  navbar.classList.replace("light-mode", "dark-mode");
+		  toggle.checked = true;
+		}
+
+		toggle.addEventListener("change", () => {
+		  if (toggle.checked) {
+		    body.classList.replace("light-mode", "dark-mode");
+		    navbar.classList.replace("light-mode", "dark-mode");
+		    localStorage.setItem("theme", "dark");
+		  } else {
+		    body.classList.replace("dark-mode", "light-mode");
+		    navbar.classList.replace("dark-mode", "light-mode");
+		    localStorage.setItem("theme", "light");
+		  }
+		});
   </script>
 
 </body>

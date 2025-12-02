@@ -44,7 +44,7 @@ body.dark-mode .booking-card {
 
 	<nav class="navbar navbar-expand-lg shadow-sm fixed-top light-mode">
 	  <div class="container">
-	    <a class="navbar-brand" href="#">🐾 PetConnect</a>
+	   <a class="navbar-brand text-white fw-bold" href="#">🐾 PetConnect</a>
 	    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
 	      <span class="navbar-toggler-icon"></span>
 	    </button>
@@ -214,7 +214,31 @@ body.dark-mode .booking-card {
 	}
 
 	window.onload = loadBookings;
+
+	
+	const toggle = document.getElementById("darkModeSwitch");
+	const body = document.body;
+	const navbar = document.querySelector(".navbar");
+
+	if (localStorage.getItem("theme") === "dark") {
+	  body.classList.replace("light-mode", "dark-mode");
+	  navbar.classList.replace("light-mode", "dark-mode");
+	  toggle.checked = true;
+	}
+
+	toggle.addEventListener("change", () => {
+	  if (toggle.checked) {
+	    body.classList.replace("light-mode", "dark-mode");
+	    navbar.classList.replace("light-mode", "dark-mode");
+	    localStorage.setItem("theme", "dark");
+	  } else {
+	    body.classList.replace("dark-mode", "light-mode");
+	    navbar.classList.replace("dark-mode", "light-mode");
+	    localStorage.setItem("theme", "light");
+	  }
+	});
 	</script>
+
 
 
 </body>

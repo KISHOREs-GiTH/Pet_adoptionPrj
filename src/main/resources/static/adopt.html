@@ -32,6 +32,56 @@
 }
 .btn-rose:hover { background: #ff3d73; }
 
+/* =============================== */
+/* DARK MODE FIX FOR PET CARDS */
+/* =============================== */
+
+body.dark-mode .pet-card {
+  background-color: #1e1e1e;
+  color: #ffffff;
+  border: 1px solid #ff5d8f;
+  box-shadow: 0 0 15px rgba(255,105,180,0.4);
+}
+
+body.dark-mode .pet-card .card-body {
+  background-color: #1e1e1e;
+}
+
+body.dark-mode .pet-card .card-title,
+body.dark-mode .pet-card .card-text {
+  color: #f8f9fa;
+}
+
+/* =============================== */
+/* MODAL DARK MODE */
+/* =============================== */
+
+body.dark-mode .modal-content {
+  background-color: #1e1e1e;
+  color: white;
+  border: 1px solid #ff5d8f;
+}
+
+body.dark-mode .modal-header {
+  border-bottom: 1px solid #ff5d8f;
+}
+
+body.dark-mode .modal-title {
+  color: #ff8fb2;
+}
+
+body.dark-mode .btn-close {
+  filter: invert(1);
+}
+
+/* =============================== */
+/* BUTTON DARK HOVER */
+/* =============================== */
+
+body.dark-mode .btn-rose:hover {
+  box-shadow: 0 0 10px #ff5d8f;
+}
+
 
   </style>
 </head>
@@ -41,7 +91,7 @@
 
 <nav class="navbar navbar-expand-lg shadow-sm fixed-top light-mode">
   <div class="container">
-    <a class="navbar-brand" href="#">🐾 PetConnect</a>
+    <a class="navbar-brand text-white fw-bold" href="#">🐾 PetConnect</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -157,9 +207,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-document.getElementById("darkModeSwitch").addEventListener("change", ()=>{
-    document.body.classList.toggle("dark-mode");
-});
+
 
 function showMessage(title, msg){
     document.getElementById("messageTitle").textContent = title;
@@ -274,6 +322,29 @@ async function viewDetails(petId){
         showMessage("Error","Server not reachable");
     }
 }
+
+// toggle btn action
+const toggle = document.getElementById("darkModeSwitch");
+	const body = document.body;
+	const navbar = document.querySelector(".navbar");
+
+	if (localStorage.getItem("theme") === "dark") {
+	  body.classList.replace("light-mode", "dark-mode");
+	  navbar.classList.replace("light-mode", "dark-mode");
+	  toggle.checked = true;
+	}
+
+	toggle.addEventListener("change", () => {
+	  if (toggle.checked) {
+	    body.classList.replace("light-mode", "dark-mode");
+	    navbar.classList.replace("light-mode", "dark-mode");
+	    localStorage.setItem("theme", "dark");
+	  } else {
+	    body.classList.replace("dark-mode", "light-mode");
+	    navbar.classList.replace("dark-mode", "light-mode");
+	    localStorage.setItem("theme", "light");
+	  }
+	});
 </script>
 
 

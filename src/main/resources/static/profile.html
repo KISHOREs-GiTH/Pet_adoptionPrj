@@ -43,6 +43,34 @@
 			  color: rgb(255, 255, 255) !important;
 			}
 			
+	.btn-danger { background-color: #ff3d3d;border: none;font-weight: 600;}
+	.btn-danger:hover { background-color: #d60000;box-shadow: 0 0 10px #ff3d3d;}
+	
+	/* Default Light Mode */
+	.list-group-item {
+	  background: #ffffff;
+	  color: #000;
+	}
+
+	/* 🌙 Dark Mode */
+	.dark-mode .list-group-item {
+	  background: #1e1e1e !important;
+	  color: #f1f1f1 !important;
+	  border-color: #333 !important;
+	}
+
+	/* Buttons inside list */
+	.dark-mode .btn-rose {
+	  background: #e91e63 !important;
+	  color: white !important;
+	}
+
+	.dark-mode .btn-danger {
+	  background: #ff4b4b !important;
+	}
+
+
+			
   </style>
 </head>
 <body class="light-mode">
@@ -310,12 +338,19 @@
 	      }
 
 		  pets.forEach(p => {
-		    petsList.innerHTML += `
-		      <li class="list-group-item d-flex justify-content-between align-items-center">
-		        <span>🐾 ${p.name} – ${p.category || 'Unknown'} (${p.age} yrs)</span>
-		        <button class="btn btn-sm btn-rose" onclick="openPetModal(${p.id})">Edit</button>
-		      </li>`;
+		      petsList.innerHTML += `
+		        <li class="list-group-item d-flex justify-content-between align-items-center">
+
+		          <span>🐾 ${p.name} – ${p.category || 'Unknown'} (${p.age} yrs)</span>
+
+		          <div>
+		            <button class="btn btn-sm btn-rose me-2" onclick="openPetModal(${p.id})">Edit</button>
+		            <button class="btn btn-sm btn-danger" onclick="deletePet(${p.id})">Delete</button>
+		          </div>
+
+		        </li>`;
 		  });
+
 
 	    }
 	  }catch(err){
@@ -401,6 +436,31 @@
 	      showMessage("Error ❌","Image update failed","error");
 	  }
 	}
+	
+	//delete function 
+	async function deletePet(petId) {
+	    if(!confirm("Are you sure you want to delete this pet?")) return;
+
+	    try {
+	        const res = await fetch(`http://localhost:8000/api/pets/${petId}`, {
+	            method: "DELETE"
+	        });
+
+	        if(res.ok){
+	            showMessage("Deleted 🗑️", "Pet deleted successfully!", "success");
+
+	            // Refresh list after delete
+	            loadMyPets(currentUser.id);
+	        } 
+	        else {
+	            showMessage("Failed ❌", "Unable to delete pet", "error");
+	        }
+
+	    } catch (err) {
+	        showMessage("Error ⚠️", "Cannot connect to server", "error");
+	    }
+	}
+
 	//toggle btn
 	const toggle = document.getElementById("darkModeSwitch");
 		const body = document.body;

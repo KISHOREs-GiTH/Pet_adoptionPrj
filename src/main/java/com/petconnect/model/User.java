@@ -22,9 +22,10 @@ public class User {
     @JsonIgnoreProperties({"user", "pet"})
     private List<Booking> bookings;
 
-    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnoreProperties({"owner"})
     private List<Pet> pets;
+
 
     // ---------- Getters & Setters ----------
 

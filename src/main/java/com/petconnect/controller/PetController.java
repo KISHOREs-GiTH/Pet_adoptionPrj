@@ -128,6 +128,22 @@ public class PetController {
         petService.addPet(pet);
         return ResponseEntity.ok(pet);
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deletePet(@PathVariable Long id) {
+        Pet pet = petService.getById(id);
+        if (pet == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Pet not found");
+        }
+
+        pet.setOwner(null);   // 🔥 remove owner link
+        petService.addPet(pet);
+
+        petService.deletePet(id);
+
+        return ResponseEntity.ok("Pet deleted successfully");
+    }
+
+
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updatePetWithImage(
@@ -165,6 +181,8 @@ public class PetController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                                  .body("Update Failed");
         }
+        
+        
     }
 
 

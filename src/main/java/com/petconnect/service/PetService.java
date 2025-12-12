@@ -11,6 +11,10 @@ public class PetService {
 
     private final PetRepository petRepository;
 
+//    public void deletePet(Long id) {
+//        petRepository.deleteById(id);
+//    }
+
     public PetService(PetRepository petRepository) {
         this.petRepository = petRepository;
     }
@@ -33,6 +37,15 @@ public class PetService {
     //get others pet
     public List<Pet> getOtherUsersPets(Long userId) {
         return petRepository.findByOwnerIdNot(userId);
+    }
+
+    public void deletePet(Long id) {
+        Pet pet = petRepository.findById(id).orElse(null);
+        if (pet != null) {
+            pet.setOwner(null); // 🔥 break foreign key
+            petRepository.save(pet);
+            petRepository.deleteById(id);
+        }
     }
 
 
